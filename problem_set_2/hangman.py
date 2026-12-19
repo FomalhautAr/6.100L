@@ -96,6 +96,16 @@ def get_available_letters(letters_guessed):
             letters.remove(char)
     return "".join(letters)
 
+def reveal_letter(secret_word, available_letters):
+    choose_from = []
+    for char in available_letters:
+        if char in secret_word and char not in choose_from:
+            choose_from.append(char)
+    choose_from = "".join(choose_from)
+    new = random.randint(0, len(choose_from)-1)
+    revealed_letter = choose_from[new]
+    return revealed_letter
+
 
 def hangman(secret_word, with_help):
     """
@@ -146,11 +156,27 @@ def hangman(secret_word, with_help):
       print(f"You have {guesses} guesses left.")
       print(f"Available letters: {get_available_letters(letters_guessed)}")
       letter_guess = input("Please guess a letter: ")
+      letter_guess = letter_guess.lower()
+      if letter_guess == "!":
+          if guesses >= 3:
+              letter_guess = reveal_letter(secret_word, get_available_letters(letters_guessed))
+              guesses -= 3
+              print(f"Letter revealed: {letter_guess}")
+              letters_guessed.append(letter_guess)
+              print(get_word_progress(secret_word, letters_guessed))
+              if has_player_won(secret_word, letters_guessed):
+                  break
+              continue
+          else:
+              print(f"Oops! Not enough guesses left: {get_word_progress(secret_word, letters_guessed)}")
+              continue
+      
       if letter_guess not in string.ascii_lowercase:
-          print(f"Oops! That is not a valid letter. Please input a letter from the alphabet: get_word_progress(secret_word, letters_guessed)")
+          print(f"Oops! That is not a valid letter. Please input a letter from the alphabet: {get_word_progress(secret_word, letters_guessed)}")
           continue
       elif letter_guess in letters_guessed:
-          print()
+          print(f"Oops! You've already guessed that letter: {get_word_progress(secret_word, letters_guessed)}")
+          continue
       letters_guessed.append(letter_guess)
       if has_player_won(secret_word, letters_guessed):
           break
@@ -170,7 +196,6 @@ def hangman(secret_word, with_help):
         print(f"Your total score for this game is: {total_score}")
         print(f"You won: the word was {secret_word}")
     else:
-        print(f"Oops! Not enough guesses left: {get_word_progress(secret_word, letters_guessed)}")
         print("--------------")
         print(f"Sorry, you ran out of guesses. The word was {secret_word}")
 
@@ -194,6 +219,6 @@ if __name__ == "__main__":
     # It doesn't matter if the lines above are commented in or not
     # when you submit your pset. However, please run ps2_student_tester.py
     # one more time before submitting to make sure all the tests pass.
-    secret_word = choose_word(wordlist)
-    with_help = False
+    secret_word = "wildcard"
+    with_help = True
     hangman(secret_word, with_help)
