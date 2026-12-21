@@ -38,7 +38,7 @@ def text_to_list(input_text):
     Returns:
         list representation of input_text, where each word is a different element in the list
     """
-    return input_text.split(" ")
+    return input_text.split()
 
 
 ### Problem 1: Get Frequency ###
@@ -129,10 +129,16 @@ def get_most_frequent_words(freq_dict1, freq_dict2):
     If multiple words are tied (i.e. share the same highest frequency),
     return an alphabetically ordered list of all these words.
     """
-    most_frequent_words = []
-    most_frequent_words.append(max(freq_dict1, key=freq_dict1.get))
-    most_frequent_words.append(max(freq_dict2, key=freq_dict2.get))
-    return most_frequent_words
+    total_frequencies = {}
+    for word in freq_dict1.keys():
+        total_score = freq_dict1[word]
+        if word in freq_dict2.keys():
+            total_score += freq_dict2[word]
+        total_frequencies[word] = total_score
+    for word in freq_dict2.keys():
+        if not(word in freq_dict1.keys()):
+            total_frequencies[word] = freq_dict2[word]
+    return [key for key, value in total_frequencies.items() if value == max(total_frequencies.values())]
 
 
 ### Problem 5: Finding TF-IDF ###
@@ -167,7 +173,23 @@ def get_idf(file_paths):
     with math.log10()
 
     """
-    pass
+    nominator = len(file_paths)
+    all_words = set()
+    for path in file_paths:
+        file_loading = load_file(path)
+        file_text = text_to_list(file_loading)
+        all_words = all_words.union(file_text)
+    idf_dictionnary = {}
+    for word in all_words:
+        counter = 0
+        for path in file_paths:
+            file_loading = load_file(path)
+            file_text = text_to_list(file_loading)
+            if word in file_text:
+                counter += 1
+        idf_dictionnary[word] = math.log10(nominator/counter)
+    return idf_dictionnary
+
 
 def get_tfidf(tf_file_path, idf_file_paths):
     """
@@ -182,7 +204,13 @@ def get_tfidf(tf_file_path, idf_file_paths):
 
         * TF-IDF(i) = TF(i) * IDF(i)
         """
-    pass
+    tf = get_tf(tf_file_path)
+    idf = get_idf(idf_file_paths)
+    result = []
+    for word in tf.keys():
+        tf_idf = tf[word] * idf[word]
+        result.append((word, tf_idf))
+    return list(sorted(result, key=lambda score:score[1]))
 
 
 if __name__ == "__main__":
@@ -240,8 +268,8 @@ if __name__ == "__main__":
     tf_text_file = 'tests/student_tests/hello_world.txt'
     idf_text_files = ['tests/student_tests/hello_world.txt', 'tests/student_tests/hello_friends.txt']
     tf = get_tf(tf_text_file)
-    # idf = get_idf(idf_text_files)
-    # tf_idf = get_tfidf(tf_text_file, idf_text_files)
+    idf = get_idf(idf_text_files)
+    tf_idf = get_tfidf(tf_text_file, idf_text_files)
     print(tf)     # should print {'hello': 0.6666666666666666, 'world': 0.3333333333333333}
-    # print(idf)    # should print {'hello': 0.0, 'world': 0.3010299956639812, 'friends': 0.3010299956639812}
-    # print(tf_idf) # should print [('hello', 0.0), ('world', 0.10034333188799373)]
+    print(idf)    # should print {'hello': 0.0, 'world': 0.3010299956639812, 'friends': 0.3010299956639812}
+    print(tf_idf) # should print [('hello', 0.0), ('world', 0.10034333188799373)]
