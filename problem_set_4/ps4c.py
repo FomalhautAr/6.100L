@@ -41,7 +41,7 @@ def is_word(word_list, word):
     >>> is_word(word_list, 'asdf') returns
     False
     '''
-    word = word.strip(" !@#$%^&*()-_+={}[]|\:;'<>?,./\"").lower()
+    word = word.strip(" !@#$%^&*()-_+={}[]|\\:;'<>?,./\"").lower()
     return word in word_list
 
 
@@ -80,7 +80,22 @@ def decrypt_message_try_pads(ciphertext, pads):
 
     Returns: (PlaintextMessage) A message with the decrypted ciphertext and the best pad
     '''
-    raise NotImplementedError  # delete this line and replace with your code here
+    max_words = 0
+    best_pad = []
+    best_decrypted = ""
+    english_words = load_words(WORDLIST_FILENAME)
+    for pad in pads:
+        decrypted_plain_message = ciphertext.decrypt_message(pad)
+        count = 0
+        decrypted_text = decrypted_plain_message.get_text()
+        for word in decrypted_text.split():
+            if is_word(english_words, word):
+                count += 1
+        if count >= max_words:
+            max_words = count
+            best_pad = pad
+            best_decrypted = decrypted_text
+    return ps4b.PlaintextMessage(best_decrypted, best_pad)
 
 
 def decode_story():
@@ -91,12 +106,12 @@ def decode_story():
     Returns: (string) the decoded story
 
     '''
-    raise NotImplementedError  # delete this line and replace with your code here
-
-
+    bob_story_encrypted = get_story_string()
+    test_pads = get_story_pads()
+    plaintextmessage = decrypt_message_try_pads(ps4b.EncryptedMessage(bob_story_encrypted), test_pads)
+    return plaintextmessage.get_text()
 
 if __name__ == '__main__':
     # # Uncomment these lines to try running decode_story()
-    # story = decode_story()
-    # print("Decoded story: ", story)
-    pass
+    story = decode_story()
+    print("Decoded story: ", story)
